@@ -33,6 +33,16 @@ running the buggy code). Signal a graceful stop and let your process manager
 php bin/console messenger:stop-workers
 ```
 
+## v1.2.8 → v1.2.9
+
+One schema change: run `doctrine:migrations:migrate`, then `cache:clear` and
+`yarn build` as usual.
+
+Parts created by the bulk CSV or aggregator import before this version have no
+measurement unit. Optional: list them with
+`SELECT id, name FROM Part WHERE partUnit_id IS NULL` and set the unit in the
+part editor.
+
 ## v1.2.7 → v1.2.8
 
 **Security release** (GHSA-8883-2whw-gwhm). No schema change; run

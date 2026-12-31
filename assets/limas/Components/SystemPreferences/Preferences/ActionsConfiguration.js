@@ -1,6 +1,11 @@
 Ext.define('Limas.Components.SystemPreferences.Preferences.ActionsConfiguration', {
 	extend: 'Limas.Components.Preferences.PreferenceEditor',
 
+	layout: {
+		type: 'vbox',
+		align: 'stretch'
+	},
+
 	initComponent: function () {
 		this.batchJobStore = Ext.create('Ext.data.Store', {
 			model: 'Limas.Entity.BatchJob',
@@ -20,10 +25,17 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.ActionsConfiguration'
 			{
 				xtype: 'fieldcontainer',
 				fieldLabel: i18n('Actions'),
+				flex: 1,
+				minHeight: 200,
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
 				items: [
 					{
 						xtype: 'grid',
-						height: 200,
+						flex: 1,
+						minHeight: 200,
 						itemId: 'actionGrid',
 						plugins: {
 							ptype: 'cellediting',
@@ -84,7 +96,9 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.ActionsConfiguration'
 								xtype: 'button',
 								text: i18n('Delete Action'),
 								disabled: true,
-								itemId: 'actionDelete'
+								itemId: 'actionDelete',
+								handler: this.onDeleteAction,
+								scope: this
 							}
 						]
 					}
@@ -115,6 +129,11 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.ActionsConfiguration'
 		grid.getPlugin('editing').cancelEdit();
 		grid.getStore().insert(0, {});
 		grid.getPlugin('editing').startEdit(0, 0);
+	},
+	onDeleteAction: function () {
+		let grid = this.down('#actionGrid');
+		grid.getPlugin('editing').cancelEdit();
+		grid.getStore().remove(grid.getSelection());
 	},
 	onSelectionChange: function (grid, selection) {
 		this.down('#actionDelete').setDisabled(selection.length !== 1);

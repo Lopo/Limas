@@ -3,7 +3,10 @@ Ext.define('Limas.StorageLocationEditor', {
 	alias: 'widget.StorageLocationEditor',
 	saveText: i18n('Save Storage Location'),
 
-	layout: 'column',
+	layout: {
+		type: 'hbox',
+		align: 'stretch'
+	},
 	defaultListenerScope: true,
 
 	initComponent: function () {
@@ -53,23 +56,27 @@ Ext.define('Limas.StorageLocationEditor', {
 			fieldLabel: i18n('Contained Parts'),
 			labelWidth: 110,
 			layout: 'fit',
-			height: 246,
+			// Takes the rest of the editor's height; a fixed height showed a handful of rows next to a mostly empty tab
+			flex: 1,
+			minHeight: 246,
 			itemId: 'containedParts',
 			items: this.gridPanel
 		});
 
 		this.items = [
 			{
-				columnWidth: 1,
+				flex: 1,
 				minWidth: 500,
-				layout: 'anchor',
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
 				xtype: 'container',
 				margin: '0 5 0 0',
 				items: [
 					{
 						xtype: 'textfield',
 						name: 'name',
-						anchor: '100%',
 						labelWidth: 110,
 						fieldLabel: i18n('Storage Location')
 					},
@@ -77,7 +84,6 @@ Ext.define('Limas.StorageLocationEditor', {
 				]
 			}, {
 				width: 370,
-				height: 250,
 				xtype: 'fieldcontainer',
 				items: {
 					xtype: 'remoteimagefield',

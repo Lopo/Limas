@@ -101,7 +101,14 @@ final class LcscAdapter
 		// per-LCSC-code wmsc lookups inside `mapSearchByMpnResponses` —
 		// after the search has resolved we know which codes to ask for,
 		// and curl_multi lets us fire them all in parallel.
-		return ['search' => $this->service->searchAsync($mpn, $limit)];
+		$responses = ['search' => $this->service->searchAsync($mpn, $limit)];
+		// A query shaped like an LCSC code (C377741) is additionally looked up
+		// directly: jlcsearch only indexes the JLCPCB assembly catalogue, so
+		// plenty of parts LCSC sells are invisible to the keyword search.
+		if ($this->isLcscCode($mpn)) {
+			$responses['code'] = $this->service->getDetailAsync($mpn);
+		}
+		return $responses;
 	}
 
 	public function mapSearchByMpnResponses(array $responses, string $mpn, int $limit = 10): array
@@ -111,8 +118,9 @@ final class LcscAdapter
 		}
 		$data = $this->service->awaitSearch($responses['search']);
 		$components = array_slice($data['components'], 0, $limit);
+		$byCode = isset($responses['code']) ? $this->service->awaitDetail($responses['code']) : null;
 		if ($components === []) {
-			return [];
+			return $byCode === null ? [] : [$this->mapLightFromDetail($byCode)];
 		}
 
 		// Enrichment fan-out: jlcsearch's light row has the MPN but NOT
@@ -142,11 +150,15 @@ final class LcscAdapter
 			}
 		}
 
-		return array_map(function (array $c) use ($mpn, $detailsByCode) {
+		$results = array_map(function (array $c) use ($mpn, $detailsByCode) {
 			$code = $this->lcscCode($c);
 			$detail = $detailsByCode[$code] ?? null;
 			return $this->mapLight($c, $detail, exactMpn: $mpn);
 		}, $components);
+		if ($byCode !== null && !isset($detailsByCode[strtoupper((string)($byCode['productCode'] ?? ''))])) {
+			array_unshift($results, $this->mapLightFromDetail($byCode));
+		}
+		return $results;
 	}
 
 	public function getDetails(string $sourceSku): ?InfoProviderResult
@@ -284,6 +296,38 @@ final class LcscAdapter
 			datasheetUrl: $detail !== null ? $this->trimOrNull($detail['pdfUrl'] ?? null) : null,
 			isExactMatch: $exactMpn !== '' && strcasecmp($mpn, $exactMpn) === 0
 		);
+	}
+
+	/**
+	 * Search-result row for a part found by its LCSC code alone, built from
+	 * the wmsc detail (there is no jlcsearch row to start from). The code is
+	 * what the user asked for, so it counts as an exact match.
+	 */
+	private function mapLightFromDetail(array $r): InfoProviderSearchResult
+	{
+		$lcscCode = (string)($r['productCode'] ?? '');
+		return new InfoProviderSearchResult(
+			source: $this->getName(),
+			sourceSku: $lcscCode,
+			manufacturerName: $this->trimOrNull($r['brandNameEn'] ?? null) ?? '',
+			manufacturerPartNumber: (string)($r['productModel'] ?? ''),
+			description: $this->trimOrNull($r['productDescEn'] ?? null)
+			?? $this->trimOrNull($r['productNameEn'] ?? null)
+			?? $this->trimOrNull($r['productKeyAttributes'] ?? null),
+			imageUrl: null,
+			productUrl: $lcscCode !== '' ? "https://www.lcsc.com/product-detail/{$lcscCode}.html" : null,
+			packageName: $this->trimOrNull($r['encapStandard'] ?? null),
+			categoryName: $this->trimOrNull($r['parentCatalogName'] ?? null),
+			lifecycleStatus: null,
+			stock: isset($r['stockNumber']) ? (int)$r['stockNumber'] : null,
+			datasheetUrl: $this->trimOrNull($r['pdfUrl'] ?? null),
+			isExactMatch: true
+		);
+	}
+
+	private function isLcscCode(string $query): bool
+	{
+		return preg_match('/^C\d+$/i', trim($query)) === 1;
 	}
 
 	/**

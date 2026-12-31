@@ -113,9 +113,11 @@ class AdvancedSearchFilter
 	}
 
 	/**
-	 * Adds all required joins to the queryBuilder
+	 * Adds all required joins to the queryBuilder. Always LEFT JOINs: an
+	 * association a filter or sorter navigates may be empty, and an inner join
+	 * would drop those rows from the result
 	 */
-	private function addJoins(QueryBuilder $queryBuilder, AssociationPropertyInterface $filter, bool $useLeftJoin = false): void
+	private function addJoins(QueryBuilder $queryBuilder, AssociationPropertyInterface $filter): void
 	{
 		if (in_array($filter->getAssociation(), $this->joins, true)) {
 			return; // Association already added, return
@@ -126,12 +128,7 @@ class AdvancedSearchFilter
 		foreach ($associations as $key => $association) {
 			$parent = $associations[$key - 1] ?? 'o';
 			$fullAssociation .= '.' . $association;
-
-			if ($useLeftJoin) {
-				$queryBuilder->leftJoin($parent . '.' . $association, $this->getAlias($fullAssociation));
-			} else {
-				$queryBuilder->join($parent . '.' . $association, $this->getAlias($fullAssociation));
-			}
+			$queryBuilder->leftJoin($parent . '.' . $association, $this->getAlias($fullAssociation));
 		}
 
 		$this->joins[] = $filter->getAssociation();
@@ -175,7 +172,7 @@ class AdvancedSearchFilter
 
 			foreach ($filter->getSubFilters() as $subFilter) {
 				if ($subFilter->getAssociation() !== null) {
-					$this->addJoins($queryBuilder, $subFilter, true);
+					$this->addJoins($queryBuilder, $subFilter);
 				}
 
 				$subFilterExpressions[] = $this->getFilterExpression($queryBuilder, $subFilter);
@@ -188,7 +185,7 @@ class AdvancedSearchFilter
 		}
 
 		if ($filter->getAssociation() !== null) {
-			$this->addJoins($queryBuilder, $filter, true);
+			$this->addJoins($queryBuilder, $filter);
 			$alias = $this->getAlias('o.' . $filter->getAssociation()) . '.' . $filter->getProperty();
 		} else {
 			$alias = 'o.' . $filter->getProperty();

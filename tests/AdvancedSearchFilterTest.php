@@ -202,6 +202,38 @@ class AdvancedSearchFilterTest
 		self::assertGreaterThanOrEqual(2, $data['hydra:member']);
 	}
 
+	/**
+	 * Sorting by an association must not drop the rows that have none
+	 * (parts without a footprint when ordering by footprint name)
+	 */
+	public function testSorterKeepsRowsWithoutTheAssociation(): void
+	{
+		$client = $this->makeAuthenticatedClient();
+
+		$client->request('GET', '/api/parts', [], [], ['HTTP_ACCEPT' => 'application/ld+json']);
+		$total = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['hydra:totalItems'];
+		self::assertGreaterThan(0, $total);
+
+		foreach (['footprint.name', 'storageLocation.name'] as $property) {
+			$client->request(
+				'GET',
+				'/api/parts?order=' . Json::encode([
+					[
+						'property' => $property,
+						'direction' => 'ASC'
+					]
+				]),
+				[],
+				[],
+				['HTTP_ACCEPT' => 'application/ld+json']
+			);
+
+			$data = json_decode($client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+			self::assertSame($total, $data['hydra:totalItems'], $property);
+		}
+	}
+
 	public function testOrFilterJoin(): void
 	{
 		$client = $this->makeAuthenticatedClient();

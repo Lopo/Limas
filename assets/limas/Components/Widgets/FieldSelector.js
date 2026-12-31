@@ -131,11 +131,17 @@ Ext.define('Limas.Components.Widgets.FieldSelector', {
 		let associations = model.associations;
 		for (i in associations) {
 			associationAlreadyProcessed = false;
-			if (typeof (associations[i].storeName) !== 'undefined' && associations[i].isMany === true) {
+			// A declared to-many relation has no backing field on this model;
+			// the inverse sides ExtJS generates for other models' references do. (`storeName` only exists once a record's association store
+			// was instantiated, so testing for it made these folders come and go with what had been opened earlier in the session.)
+			if (this.recurseSubModels && associations[i].isMany === true && associations[i].association && !associations[i].association.field) {
 				for (j = 0; j < visitedModels.length; j++) {
 					if (visitedModels[j] === associations[i].type) {
 						associationAlreadyProcessed = true;
 					}
+				}
+				if (Ext.Array.contains(this.excludeModels, associations[i].type)) {
+					associationAlreadyProcessed = true;
 				}
 
 				if (!associationAlreadyProcessed) {

@@ -1,9 +1,15 @@
 Ext.define('Limas.Components.SystemPreferences.Preferences.RequiredPartFields', {
 	extend: 'Limas.Components.Preferences.PreferenceEditor',
 
+	layout: {
+		type: 'vbox',
+		align: 'stretch'
+	},
+
 	initComponent: function () {
 		this.fieldSelector = Ext.create('Limas.Components.Widgets.FieldSelector', {
-			height: 150,
+			flex: 1,
+			minHeight: 150,
 			sourceModel: Limas.Entity.Part,
 			recurseSubModels: false,
 			excludeFields: [
@@ -21,18 +27,6 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.RequiredPartFields', 
 		});
 
 		this.items = [
-			{
-				xtype: 'fieldcontainer',
-				fieldLabel: i18n('Required Fields'),
-				items: [
-					{
-						border: false,
-						html: 'The fields <strong>Name</strong>, <strong>Category</strong> and <strong>Storage Location</strong> are always required.',
-						style: 'padding-top: 4px; padding-bottom: 5px;'
-					},
-					this.fieldSelector
-				]
-			},
 			{
 				xtype: 'fieldcontainer',
 				fieldLabel: i18n('Minimum Numbers'),
@@ -55,6 +49,24 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.RequiredPartFields', 
 						minValue: 0,
 						id: 'requirePartAttachmentsAmount'
 					}
+				]
+			},
+			{
+				xtype: 'fieldcontainer',
+				fieldLabel: i18n('Required Fields'),
+				flex: 1,
+				minHeight: 180,
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
+				items: [
+					{
+						border: false,
+						html: 'The fields <strong>Name</strong>, <strong>Category</strong> and <strong>Storage Location</strong> are always required.',
+						style: 'padding-top: 4px; padding-bottom: 5px;'
+					},
+					this.fieldSelector
 				]
 			}
 		];

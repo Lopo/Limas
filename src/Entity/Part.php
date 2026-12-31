@@ -97,10 +97,11 @@ class Part
 	#[ApiProperty(readableLink: true, writableLink: true)]
 	private ?PartCategory $category = null;
 	#[ORM\Column(type: Types::STRING)]
+	#[Assert\Length(max: 255)]
 	#[Assert\NotBlank]
 	#[Groups(['default'])]
 	private string $name;
-	#[ORM\Column(type: Types::STRING, nullable: true)]
+	#[ORM\Column(type: Types::TEXT, nullable: true)]
 	#[Groups(['default'])]
 	private ?string $description = null;
 	#[ORM\ManyToOne(targetEntity: Footprint::class)]
@@ -157,15 +158,18 @@ class Part
 	#[Groups(['detail'])]
 	private Collection $metaPartParameterCriterias;
 	#[ORM\Column(type: Types::STRING, nullable: true)]
+	#[Assert\Length(max: 255)]
 	#[Groups(['default'])]
 	private ?string $status;
 	#[ORM\Column(type: Types::BOOLEAN)]
 	#[Groups(['default'])]
 	private bool $needsReview = false;
 	#[ORM\Column(type: Types::STRING, nullable: true)]
+	#[Assert\Length(max: 255)]
 	#[Groups(['default'])]
 	private ?string $partCondition;
 	#[ORM\Column(type: Types::STRING, nullable: true)]
+	#[Assert\Length(max: 255)]
 	#[Groups(['default'])]
 	private ?string $productionRemarks;
 	#[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
@@ -175,6 +179,7 @@ class Part
 	#[ORM\OneToMany(targetEntity: ProjectPart::class, mappedBy: 'part')]
 	private Collection $projectParts;
 	#[ORM\Column(type: Types::STRING, nullable: true)]
+	#[Assert\Length(max: 255)]
 	#[Groups(['default'])]
 	private ?string $internalPartNumber = null;
 	#[ORM\Column(type: Types::BOOLEAN, nullable: false)]

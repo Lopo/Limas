@@ -1,12 +1,21 @@
 Ext.define('Limas.Components.SystemPreferences.Preferences.FulltextSearch', {
 	extend: 'Limas.Components.Preferences.PreferenceEditor',
 
+	layout: {
+		type: 'vbox',
+		align: 'stretch'
+	},
+
 	initComponent: function () {
 		this.fieldSelector = Ext.create('Limas.Components.Widgets.FieldSelector', {
-			height: 300,
+			// Takes the rest of the panel's height instead of a fixed 300 px
+			flex: 1,
+			minHeight: 300,
 			sourceModel: Limas.Entity.Part,
+			// Same default the parts grid searches with, so saving this panel
+			// untouched does not narrow the search
 			initiallyChecked: Limas.getApplication().getSystemPreference('limas.part.search.fields',
-				['name', 'description', 'comment', 'internalPartNumber'])
+				Limas.PartsGrid.prototype.searchFieldSystemPreferenceDefaults)
 		});
 
 		this.items = [
@@ -35,6 +44,12 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.FulltextSearch', {
 			{
 				xtype: 'fieldcontainer',
 				fieldLabel: i18n('Search Fields'),
+				flex: 1,
+				minHeight: 330,
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
 				items: [
 					{
 						style: 'padding-top: 4px; padding-bottom: 5px;',

@@ -1,6 +1,11 @@
 Ext.define('Limas.Components.SystemPreferences.Preferences.BarcodeScannerConfiguration', {
 	extend: 'Limas.Components.Preferences.PreferenceEditor',
 
+	layout: {
+		type: 'vbox',
+		align: 'stretch'
+	},
+
 	initComponent: function () {
 		let modifierItems = [
 			{
@@ -56,7 +61,8 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.BarcodeScannerConfigu
 		});
 
 		this.barcodeScannerActionsGrid = Ext.create({
-			height: 200,
+			flex: 1,
+			minHeight: 200,
 			plugins: [this.editing],
 			xtype: 'grid',
 			dockedItems: [this.topToolbar],
@@ -148,6 +154,12 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.BarcodeScannerConfigu
 			}, {
 				xtype: 'fieldcontainer',
 				fieldLabel: i18n('Actions'),
+				flex: 1,
+				minHeight: 200,
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
 				items: [this.barcodeScannerActionsGrid]
 			}
 		];

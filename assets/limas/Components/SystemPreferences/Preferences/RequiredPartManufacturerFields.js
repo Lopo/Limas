@@ -1,9 +1,15 @@
 Ext.define('Limas.Components.SystemPreferences.Preferences.RequiredPartManufacturerFields', {
 	extend: 'Limas.Components.Preferences.PreferenceEditor',
 
+	layout: {
+		type: 'vbox',
+		align: 'stretch'
+	},
+
 	initComponent: function () {
 		this.fieldSelector = Ext.create('Limas.Components.Widgets.FieldSelector', {
-			height: 300,
+			flex: 1,
+			minHeight: 300,
 			sourceModel: Limas.Entity.PartManufacturer,
 			recurseSubModels: false,
 			excludeFields: [
@@ -16,6 +22,12 @@ Ext.define('Limas.Components.SystemPreferences.Preferences.RequiredPartManufactu
 			{
 				xtype: 'fieldcontainer',
 				fieldLabel: i18n('Required Fields'),
+				flex: 1,
+				minHeight: 330,
+				layout: {
+					type: 'vbox',
+					align: 'stretch'
+				},
 				items: [
 					{
 						border: false,
